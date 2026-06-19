@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Human Overrides | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Human judgment</p>
+    <h1>Human override workflow</h1>
+  </div>
+</section>
+
+<section class="detail-grid">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Submit override</h2>
+    </div>
+    <form class="mini-form" action="/incidents/{{ incidents[0].id if incidents else 0 }}/override" method="post" id="override-form">
+      <div class="form-grid tight">
+        <label>
+          Incident
+          <select name="incident_picker" onchange="document.getElementById('override-form').action='/incidents/' + this.value + '/override'">
+            {% for incident in incidents %}
+            <option value="{{ incident.id }}">#{{ incident.id }} {{ incident.service_impacted }} {{ incident.severity }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Override severity
+          <select name="override_severity">
+            {% for severity in severity_order %}
+            <option>{{ severity }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Requested by
+          <input name="requested_by" value="Incident Commander">
+        </label>
+        <label>
+          Approver
+          <input name="approver" value="Platform Review Board">
+        </label>
+        <label>
+          Approval
+          <select name="approval_status">
+            <option>Approved</option>
+            <option>Pending</option>
+            <option>Rejected</option>
+          </select>
+        </label>
+      </div>
+      <label>
+        Reason
+        <textarea name="reason" rows="3"></textarea>
+      </label>
+      <button class="button primary" type="submit">Submit override</button>
+    </form>
+  </article>
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Override history</h2>
+    </div>
+    <div class="record-list">
+      {% for override in overrides %}
+      <article class="compact-record">
+        <strong>#{{ override.incident_id }} {{ override.service_impacted }}: {{ override.original_severity }} -> {{ override.override_severity }}</strong>
+        <span class="muted">{{ override.approval_status }} by {{ override.approver }} - {{ override.created_at | datetime }}</span>
+        <p>{{ override.reason }}</p>
+      </article>
+      {% else %}
+      <p class="muted">No overrides recorded.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
+

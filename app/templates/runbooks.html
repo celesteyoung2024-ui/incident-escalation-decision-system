@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Runbooks | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Operational readiness</p>
+    <h1>Runbook management</h1>
+  </div>
+</section>
+
+<section class="detail-grid">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Create runbook</h2>
+    </div>
+    <form class="mini-form" action="/runbooks" method="post">
+      <div class="form-grid tight">
+        <label>
+          Service
+          <select name="service_id">
+            {% for service in services %}
+            <option value="{{ service.id }}">{{ service.name }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Owner
+          <input name="owner" value="Service Owner">
+        </label>
+        <label>
+          Title
+          <input name="title" placeholder="Runbook title">
+        </label>
+        <label>
+          Last reviewed
+          <input name="last_reviewed_at" placeholder="YYYY-MM-DD">
+        </label>
+      </div>
+      <label>
+        Trigger
+        <textarea name="trigger" rows="2"></textarea>
+      </label>
+      <label>
+        Steps
+        <textarea name="steps" rows="5"></textarea>
+      </label>
+      <button class="button primary" type="submit">Create runbook</button>
+    </form>
+  </article>
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Runbook coverage</h2>
+    </div>
+    <div class="record-list">
+      {% for runbook in runbooks %}
+      <article class="compact-record">
+        <strong>{{ runbook.title }}</strong>
+        <span class="muted">{{ runbook.service_name }} - {{ runbook.owner }} - {{ runbook.status }}</span>
+        <p>{{ runbook.trigger }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
+

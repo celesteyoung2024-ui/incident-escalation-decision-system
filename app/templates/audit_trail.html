@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Audit Trail | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Auditability</p>
+    <h1>Audit trail viewer</h1>
+  </div>
+  <a class="button secondary" href="/decision-log">Decision log</a>
+</section>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Entity</th>
+          <th>Action</th>
+          <th>Actor</th>
+          <th>Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for event in events %}
+        <tr>
+          <td>{{ event.created_at | datetime }}</td>
+          <td>{{ event.entity_type }} #{{ event.entity_id }}</td>
+          <td><span class="badge neutral">{{ event.action | replace("_", " ") | title }}</span></td>
+          <td>{{ event.actor }}</td>
+          <td>{{ event.details }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="empty">No audit events recorded.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+

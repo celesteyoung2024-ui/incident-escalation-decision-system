@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Postmortems | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Learning system</p>
+    <h1>Postmortems</h1>
+  </div>
+</section>
+
+<section class="detail-grid">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Create postmortem</h2>
+    </div>
+    <form class="mini-form" action="/postmortems" method="post">
+      <div class="form-grid tight">
+        <label>
+          Incident
+          <select name="incident_id">
+            {% for incident in incidents %}
+            <option value="{{ incident.id }}">#{{ incident.id }} {{ incident.service_impacted }} {{ incident.severity }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Author
+          <input name="author" value="Incident Commander">
+        </label>
+        <label>
+          Prevention owner
+          <input name="prevention_owner" value="Service Owner">
+        </label>
+        <label>
+          Due date
+          <input name="due_date" placeholder="YYYY-MM-DD">
+        </label>
+      </div>
+      <label>
+        Summary
+        <textarea name="summary" rows="2"></textarea>
+      </label>
+      <label>
+        Root cause
+        <textarea name="root_cause" rows="2"></textarea>
+      </label>
+      <label>
+        Customer impact
+        <textarea name="customer_impact" rows="2"></textarea>
+      </label>
+      <label>
+        Corrective actions
+        <textarea name="corrective_actions" rows="3"></textarea>
+      </label>
+      <button class="button primary" type="submit">Create postmortem</button>
+    </form>
+  </article>
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Postmortem register</h2>
+    </div>
+    <div class="record-list">
+      {% for item in postmortems %}
+      <article class="compact-record">
+        <strong>#{{ item.incident_id }} {{ item.service_impacted }} - {{ item.status }}</strong>
+        <span class="muted">{{ item.author }} - due {{ item.due_date }}</span>
+        <p>{{ item.summary }}</p>
+        <p><strong>Corrective actions:</strong> {{ item.corrective_actions }}</p>
+      </article>
+      {% else %}
+      <p class="muted">No postmortems recorded.</p>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
+

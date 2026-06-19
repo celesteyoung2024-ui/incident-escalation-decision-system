@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Decision Log | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Audit</p>
+    <h1>Decision log</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Time</th>
+          <th>Incident</th>
+          <th>Service</th>
+          <th>Severity</th>
+          <th>Confidence</th>
+          <th>Policy</th>
+          <th>Owner</th>
+          <th>SLA</th>
+          <th>Why</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for log in logs %}
+        <tr>
+          <td>{{ log.created_at | datetime }}</td>
+          <td><a href="/incidents/{{ log.incident_id }}">#{{ log.incident_id }}</a></td>
+          <td>{{ log.service_impacted }}</td>
+          <td><span class="badge sev-{{ log.calculated_severity | lower }}">{{ log.calculated_severity }}</span></td>
+          <td>{{ log.confidence_score }}%</td>
+          <td>{{ log.policy_version or "Unversioned" }}</td>
+          <td>{{ log.assigned_owner }}</td>
+          <td>{{ log.sla_response_minutes }} min</td>
+          <td>{{ log.explanation or log.rationale }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="empty">No decisions logged yet.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

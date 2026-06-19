@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Escalation Matrix | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Response policy</p>
+    <h1>Escalation matrix</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Severity</th>
+          <th>Route</th>
+          <th>Primary</th>
+          <th>Secondary</th>
+          <th>Sponsor</th>
+          <th>SLA</th>
+          <th>Channel</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for rule in rules %}
+        <tr>
+          <td>
+            <strong>{{ rule.service_name }}</strong>
+            <span class="muted">{{ rule.tier }}</span>
+          </td>
+          <td><span class="badge sev-{{ rule.severity | lower }}">{{ rule.severity }}</span></td>
+          <td>{{ rule.route_name }}</td>
+          <td>{{ rule.primary_contact }}</td>
+          <td>{{ rule.secondary_contact }}</td>
+          <td>{{ rule.executive_sponsor }}</td>
+          <td>{{ rule.response_minutes }} min</td>
+          <td><code>{{ rule.communication_channel }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+

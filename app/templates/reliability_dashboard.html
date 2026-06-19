@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Reliability Dashboard | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Operational excellence</p>
+    <h1>Reliability dashboard</h1>
+  </div>
+</section>
+
+<section class="metrics-grid five">
+  <article class="metric-card">
+    <span>Incidents</span>
+    <strong>{{ metrics.incident_count }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>MTTA</span>
+    <strong>{{ metrics.mtta_minutes | minutes }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>MTTR</span>
+    <strong>{{ metrics.mttr_minutes | minutes }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>SLA breach</span>
+    <strong>{{ metrics.sla_breach_rate | percent }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>False escalation</span>
+    <strong>{{ metrics.false_escalation_rate | percent }}</strong>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Incident count by severity</h2>
+  </div>
+  <div class="severity-strip">
+    {% for severity in severity_order %}
+    <div class="severity-tile">
+      <span class="badge sev-{{ severity | lower }}">{{ severity }}</span>
+      <strong>{{ severity_counts.get(severity, 0) }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Service reliability</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Status</th>
+          <th>Owner</th>
+          <th>Incidents</th>
+          <th>SEV0/1</th>
+          <th>MTTA</th>
+          <th>MTTR</th>
+          <th>SLA breaches</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for service in service_metrics %}
+        <tr>
+          <td><strong>{{ service.name }}</strong><span class="muted">{{ service.tier }}</span></td>
+          <td><span class="health health-{{ service.status | lower | replace(' ', '-') }}">{{ service.status }}</span></td>
+          <td>{{ service.owner }}</td>
+          <td>{{ service.incident_count }}</td>
+          <td>{{ service.sev01_count }}</td>
+          <td>{{ service.mtta_minutes | minutes }}</td>
+          <td>{{ service.mttr_minutes | minutes }}</td>
+          <td>{{ service.sla_breaches }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+

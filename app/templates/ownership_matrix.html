@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Ownership Matrix | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Governance</p>
+    <h1>Service ownership matrix</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Tier</th>
+          <th>Owner</th>
+          <th>Backup owner</th>
+          <th>Escalation group</th>
+          <th>Commander</th>
+          <th>SLA target</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for service in services %}
+        <tr>
+          <td><strong>{{ service.name }}</strong><span class="muted">{{ service.business_criticality }}</span></td>
+          <td><span class="tier">{{ service.tier }}</span></td>
+          <td>{{ service.owner }}</td>
+          <td>{{ service.backup_owner }}</td>
+          <td>{{ service.escalation_group }}</td>
+          <td>{{ service.incident_commander }}</td>
+          <td>{{ service.sla_target_minutes }} min</td>
+          <td><span class="health health-{{ service.status | lower | replace(' ', '-') }}">{{ service.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+

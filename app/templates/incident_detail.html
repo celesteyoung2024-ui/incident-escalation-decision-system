@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}Incident #{{ incident.id }} | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Incident #{{ incident.id }}</p>
+    <h1>{{ incident.service_impacted }}</h1>
+    <p class="lede">{{ incident.business_impact_summary }}</p>
+  </div>
+  <span class="badge large sev-{{ incident.severity | lower }}">{{ incident.severity }}</span>
+</section>
+
+<section class="detail-grid">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Decision</h2>
+    </div>
+    <dl class="kv-list">
+      <div>
+        <dt>Incident commander</dt>
+        <dd>{{ incident.incident_commander }}</dd>
+      </div>
+      <div>
+        <dt>Escalation route</dt>
+        <dd>{{ incident.escalation_route }}</dd>
+      </div>
+      <div>
+        <dt>SLA response</dt>
+        <dd>{{ incident.sla_response_minutes }} minutes</dd>
+      </div>
+      <div>
+        <dt>Confidence</dt>
+        <dd>{{ incident.decision_confidence }}%</dd>
+      </div>
+      <div>
+        <dt>Policy version</dt>
+        <dd>{{ incident.policy_version or "Unversioned" }}</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd><span class="status">{{ incident.status }}</span></dd>
+      </div>
+      <div>
+        <dt>Phase</dt>
+        <dd>{{ incident.current_phase }}</dd>
+      </div>
+      <div>
+        <dt>Service health</dt>
+        <dd><span class="health health-{{ incident.service_status | lower | replace(' ', '-') }}">{{ incident.service_status }}</span></dd>
+      </div>
+    </dl>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Incident signals</h2>
+    </div>
+    <dl class="kv-list two-col">
+      <div>
+        <dt>Users affected</dt>
+        <dd>{{ "{:,}".format(incident.users_affected) }}</dd>
+      </div>
+      <div>
+        <dt>Revenue impact</dt>
+        <dd>{{ incident.revenue_impact | money }}</dd>
+      </div>
+      <div>
+        <dt>Duration</dt>
+        <dd>{{ incident.duration_minutes }} minutes</dd>
+      </div>
+      <div>
+        <dt>Region</dt>
+        <dd>{{ incident.region }}</dd>
+      </div>
+      <div>
+        <dt>Dependency</dt>
+        <dd>{{ incident.dependency_affected }}</dd>
+      </div>
+      <div>
+        <dt>Service owner</dt>
+        <dd>{{ incident.owner }}</dd>
+      </div>
+      <div>
+        <dt>Backup owner</dt>
+        <dd>{{ incident.backup_owner }}</dd>
+      </div>
+      <div>
+        <dt>Escalation group</dt>
+        <dd>{{ incident.escalation_group }}</dd>
+      </div>
+    </dl>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Decision explanation</h2>
+    <a class="button secondary" href="/policy-versions">Policy versions</a>
+  </div>
+  <div class="rule-grid">
+    {% for trigger in incident.decision_rule_triggers.split("\n") if trigger %}
+    <article class="compact-record">
+      <strong>{{ trigger.split(":")[0] }}</strong>
+      <p>{{ trigger }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="detail-grid">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Lifecycle</h2>
+    </div>
+    <dl class="kv-list two-col">
+      <div>
+        <dt>Detected</dt>
+        <dd>{{ incident.detected_at | datetime }}</dd>
+      </div>
+      <div>
+        <dt>Acknowledged</dt>
+        <dd>{{ incident.acknowledged_at | datetime }}</dd>
+      </div>
+      <div>
+        <dt>Resolved</dt>
+        <dd>{{ incident.resolved_at | datetime }}</dd>
+      </div>
+      <div>
+        <dt>SLA breached</dt>
+        <dd>{{ "Yes" if incident.sla_breached else "No" }}</dd>
+      </div>
+    </dl>
+  </article>
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Human override</h2>
+    </div>
+    <form class="mini-form" action="/incidents/{{ incident.id }}/override" method="post">
+      <div class="form-grid tight">
+        <label>
+          Severity
+          <select name="override_severity">
+            {% for severity in severity_order %}
+            <option value="{{ severity }}" {% if severity == incident.severity %}selected{% endif %}>{{ severity }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Approval
+          <select name="approval_status">
+            <option>Approved</option>
+            <option>Pending</option>
+            <option>Rejected</option>
+          </select>
+        </label>
+        <label>
+          Requested by
+          <input name="requested_by" value="{{ incident.incident_commander }}">
+        </label>
+        <label>
+          Approver
+          <input name="approver" value="Platform Review Board">
+        </label>
+      </div>
+      <label>
+        Reason
+        <textarea name="reason" rows="3">Decision reviewed against customer impact and escalation policy.</textarea>
+      </label>
+      <button class="button secondary" type="submit">Submit override</button>
+    </form>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Timeline</h2>
+  </div>
+  <div class="timeline">
+    {% for event in timeline %}
+    <article class="timeline-item">
+      <span>{{ event.created_at | datetime }}</span>
+      <strong>{{ event.event_type | replace("_", " ") | title }}</strong>
+      <p>{{ event.actor }} - {{ event.note }}</p>
+    </article>
+    {% endfor %}
+  </div>
+  <form class="inline-form" action="/incidents/{{ incident.id }}/timeline" method="post">
+    <input name="event_type" placeholder="event type" value="update">
+    <input name="actor" placeholder="actor" value="{{ incident.incident_commander }}">
+    <input name="note" placeholder="timeline note">
+    <button class="button secondary" type="submit">Add event</button>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Communication template</h2>
+  </div>
+  <pre class="comms">{{ incident.communication_template }}</pre>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Audit trail</h2>
+  </div>
+  {% for log in logs %}
+  <article class="log-entry">
+    <div>
+      <strong>{{ log.decision_type | replace("_", " ") | title }}</strong>
+      <span class="muted">{{ log.created_at | datetime }} - {{ log.confidence_score }}% confidence</span>
+    </div>
+    <pre>{{ log.explanation or log.rationale }}</pre>
+    {% if log.rule_triggers %}
+    <div class="rule-list">
+      {% for trigger in log.rule_triggers.split("\n") if trigger %}
+      <span>{{ trigger.split(":")[0] }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+</section>
+
+<section class="detail-grid">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Runbooks</h2>
+      <a class="button secondary" href="/runbooks">Manage</a>
+    </div>
+    {% for runbook in runbooks %}
+    <article class="compact-record">
+      <strong>{{ runbook.title }}</strong>
+      <span class="muted">{{ runbook.status }} - reviewed {{ runbook.last_reviewed_at }}</span>
+      <p>{{ runbook.trigger }}</p>
+    </article>
+    {% endfor %}
+  </article>
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Postmortem</h2>
+      <a class="button secondary" href="/postmortems">Manage</a>
+    </div>
+    {% if postmortem %}
+    <dl class="kv-list">
+      <div>
+        <dt>Status</dt>
+        <dd>{{ postmortem.status }}</dd>
+      </div>
+      <div>
+        <dt>Summary</dt>
+        <dd>{{ postmortem.summary }}</dd>
+      </div>
+      <div>
+        <dt>Prevention owner</dt>
+        <dd>{{ postmortem.prevention_owner }}</dd>
+      </div>
+    </dl>
+    {% else %}
+    <p class="muted">No postmortem recorded.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

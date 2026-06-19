@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Escalation Policies | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Governance</p>
+    <h1>Escalation policy management</h1>
+  </div>
+  <a class="button secondary" href="/policy-versions">Policy versions</a>
+</section>
+
+<section class="policy-grid">
+  {% for rule in rules %}
+  <article class="policy-card">
+    <div class="service-card-top">
+      <div>
+        <h2>{{ rule.service_name }}</h2>
+        <span class="muted">{{ rule.route_name }}</span>
+      </div>
+      <span class="badge sev-{{ rule.severity | lower }}">{{ rule.severity }}</span>
+    </div>
+    <form class="mini-form" action="/escalation-policies/{{ rule.id }}" method="post">
+      <div class="form-grid tight">
+        <label>
+          Route
+          <input name="route_name" value="{{ rule.route_name }}">
+        </label>
+        <label>
+          SLA minutes
+          <input type="number" name="response_minutes" value="{{ rule.response_minutes }}" min="1">
+        </label>
+        <label>
+          Primary
+          <input name="primary_contact" value="{{ rule.primary_contact }}">
+        </label>
+        <label>
+          Secondary
+          <input name="secondary_contact" value="{{ rule.secondary_contact }}">
+        </label>
+        <label>
+          Sponsor
+          <input name="executive_sponsor" value="{{ rule.executive_sponsor }}">
+        </label>
+        <label>
+          Channel
+          <input name="communication_channel" value="{{ rule.communication_channel }}">
+        </label>
+      </div>
+      <label>
+        Policy intent
+        <textarea name="policy_intent" rows="2">{{ rule.policy_intent }}</textarea>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" name="is_active" value="1" {% if rule.is_active %}checked{% endif %}>
+        Active policy
+      </label>
+      <button class="button secondary" type="submit">Save policy</button>
+    </form>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

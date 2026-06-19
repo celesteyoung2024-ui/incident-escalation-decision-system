@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Dependency Graph | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Platform topology</p>
+    <h1>Dependency graph</h1>
+  </div>
+</section>
+
+<section class="dependency-board">
+  {% for service in services %}
+  <article class="dependency-card">
+    <div class="service-card-top">
+      <div>
+        <h2>{{ service.name }}</h2>
+        <span class="muted">{{ service.owner }}</span>
+      </div>
+      <span class="tier">{{ service.tier }}</span>
+    </div>
+    <div class="edge-list">
+      {% for edge in dependencies if edge.service_id == service.id %}
+      <div class="edge-row">
+        <span class="edge-source">{{ edge.service_name }}</span>
+        <span class="edge-arrow">-></span>
+        <span class="edge-target">{{ edge.depends_on_name }}</span>
+        <span class="badge neutral">{{ edge.criticality }}</span>
+      </div>
+      <p class="muted">{{ edge.dependency_type | title }} - {{ edge.notes }}</p>
+      {% else %}
+      <p class="muted">No mapped dependencies.</p>
+      {% endfor %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Dependency register</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Service</th>
+          <th>Relationship</th>
+          <th>Dependency</th>
+          <th>Criticality</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for edge in dependencies %}
+        <tr>
+          <td><strong>{{ edge.service_name }}</strong><span class="muted">{{ edge.service_tier }}</span></td>
+          <td>{{ edge.dependency_type | title }}</td>
+          <td><strong>{{ edge.depends_on_name }}</strong><span class="muted">{{ edge.depends_on_tier }}</span></td>
+          <td><span class="badge neutral">{{ edge.criticality }}</span></td>
+          <td>{{ edge.notes }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+

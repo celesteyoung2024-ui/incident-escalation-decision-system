@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Status Page | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Service health</p>
+    <h1>Status page</h1>
+  </div>
+</section>
+
+<section class="service-grid">
+  {% for service in services %}
+  <article class="service-card">
+    <div class="service-card-top">
+      <div>
+        <h2>{{ service.name }}</h2>
+        <span class="muted">{{ service.last_status_update | datetime }}</span>
+      </div>
+      <span class="health health-{{ service.status | lower | replace(' ', '-') }}">{{ service.status }}</span>
+    </div>
+    <p>{{ service.status_message }}</p>
+    <form class="mini-form" action="/services/{{ service.id }}/status" method="post">
+      <div class="form-grid tight">
+        <label>
+          Status
+          <select name="status">
+            {% for status in ["Healthy", "Degraded", "Outage", "Maintenance"] %}
+            <option {% if status == service.status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Actor
+          <input name="actor" value="{{ service.owner }}">
+        </label>
+      </div>
+      <label>
+        Message
+        <textarea name="status_message" rows="2">{{ service.status_message }}</textarea>
+      </label>
+      <button class="button secondary" type="submit">Update status</button>
+    </form>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}
+

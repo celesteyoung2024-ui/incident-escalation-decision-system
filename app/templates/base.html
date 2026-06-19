@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Incident & Escalation Decision System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/">
+        <span class="brand-mark">IE</span>
+        <span>
+          <strong>Incident & Escalation Decision System</strong>
+          <small>Operational governance platform</small>
+        </span>
+      </a>
+      <nav class="nav">
+        <a class="{% if request.url.path == '/' %}active{% endif %}" href="/">Dashboard</a>
+        <a class="{% if request.url.path.startswith('/executive-summary') %}active{% endif %}" href="/executive-summary">Executive</a>
+        <a class="{% if request.url.path.startswith('/reliability') %}active{% endif %}" href="/reliability">Reliability</a>
+        <a class="{% if request.url.path.startswith('/simulator') %}active{% endif %}" href="/simulator">Simulator</a>
+        <a class="{% if request.url.path.startswith('/case-study') %}active{% endif %}" href="/case-study">Case Study</a>
+        <a class="{% if request.url.path.startswith('/status') %}active{% endif %}" href="/status">Status</a>
+        <a class="{% if request.url.path == '/incidents/new' %}active{% endif %}" href="/incidents/new">Create Incident</a>
+        <a class="{% if request.url.path.startswith('/ownership') %}active{% endif %}" href="/ownership">Ownership</a>
+        <a class="{% if request.url.path.startswith('/dependencies') %}active{% endif %}" href="/dependencies">Dependencies</a>
+        <a class="{% if request.url.path == '/services' %}active{% endif %}" href="/services">Services</a>
+        <a class="{% if request.url.path.startswith('/escalation') or request.url.path.startswith('/policy-versions') %}active{% endif %}" href="/escalation-policies">Policies</a>
+        <a class="{% if request.url.path.startswith('/runbooks') %}active{% endif %}" href="/runbooks">Runbooks</a>
+        <a class="{% if request.url.path.startswith('/decision-review-board') %}active{% endif %}" href="/decision-review-board">Reviews</a>
+        <a class="{% if request.url.path.startswith('/postmortems') %}active{% endif %}" href="/postmortems">Postmortems</a>
+        <a class="{% if request.url.path.startswith('/overrides') %}active{% endif %}" href="/overrides">Overrides</a>
+        <a class="{% if request.url.path in ['/decision-log', '/audit-trail'] %}active{% endif %}" href="/audit-trail">Audit</a>
+      </nav>
+    </header>
+    <main class="shell">
+      {% block content %}{% endblock %}
+    </main>
+  </body>
+</html>

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Executive Summary | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Executive summary</p>
+    <h1>Faster, explainable incident decisions for platform operations</h1>
+    <p class="lede">{{ impact.summary }}</p>
+  </div>
+  {% if active_policy %}
+  <span class="badge neutral">Policy {{ active_policy.version }}</span>
+  {% endif %}
+</section>
+
+<section class="metrics-grid">
+  {% for metric in metrics %}
+  <article class="metric-card comparison-card">
+    <span>{{ metric.metric_name }}</span>
+    <div class="comparison-row">
+      <div>
+        <small>Before</small>
+        <strong>{{ metric.before_value | round(1) }}{{ metric.unit }}</strong>
+      </div>
+      <div>
+        <small>After</small>
+        <strong>{{ metric.after_value | round(1) }}{{ metric.unit }}</strong>
+      </div>
+    </div>
+    <p>{{ metric.business_impact }}</p>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="metrics-grid">
+  <article class="metric-card">
+    <span>Governed impact</span>
+    <strong>{{ impact.governed_impact | money }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>Response time saved</span>
+    <strong>{{ impact.response_minutes_saved | minutes }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>SLA breach reduction</span>
+    <strong>{{ impact.sla_breach_reduction | percent }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>False escalation reduction</span>
+    <strong>{{ impact.false_escalation_reduction | percent }}</strong>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Executive readout</h2>
+  </div>
+  <div class="executive-copy">
+    <p><strong>Business impact:</strong> The platform reduces decision latency by turning incident signals into severity, owner, escalation path, SLA, and explanation in one workflow.</p>
+    <p><strong>Governance impact:</strong> Every decision is linked to a policy version, rule triggers, confidence score, and audit trail.</p>
+    <p><strong>Operating model:</strong> Teams can tune policy without losing historical accountability for why a decision was made.</p>
+  </div>
+</section>
+{% endblock %}
+

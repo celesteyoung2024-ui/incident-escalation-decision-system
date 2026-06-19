@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Portfolio Case Study | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Portfolio case study</p>
+    <h1>Turning incident chaos into governed platform decisions</h1>
+    <p class="lede">A Platform PM case study for internal tooling, reliability governance, and operational decision quality.</p>
+  </div>
+  {% if active_policy %}
+  <span class="badge neutral">Policy {{ active_policy.version }}</span>
+  {% endif %}
+</section>
+
+<section class="case-study-grid">
+  <article class="panel">
+    <h2>Problem</h2>
+    <p>Incident response depended on tribal knowledge: severity, owner, escalation route, SLA, and customer messaging were often decided manually under pressure.</p>
+  </article>
+  <article class="panel">
+    <h2>Users</h2>
+    <p>Platform PMs, Operations PMs, incident commanders, service owners, compliance stakeholders, and executive review teams.</p>
+  </article>
+  <article class="panel">
+    <h2>Before state</h2>
+    <p>Severity decisions were inconsistent, escalation policy lived outside the incident workflow, and post-incident review lacked a durable decision record.</p>
+  </article>
+  <article class="panel">
+    <h2>Platform design</h2>
+    <p>A deterministic rules engine assigns severity, SLA, owner, escalation path, confidence, and explanation, then logs the decision with policy versioning.</p>
+  </article>
+  <article class="panel">
+    <h2>Decision rules</h2>
+    <p>Rules score users affected, business impact, duration, service tier, dependency status, customer tier, symptoms, and region. Overrides protect Tier 0 and security/data-risk cases.</p>
+  </article>
+  <article class="panel">
+    <h2>Metrics</h2>
+    <p>Current portfolio metrics: MTTA {{ reliability.mtta_minutes | minutes }}, MTTR {{ reliability.mttr_minutes | minutes }}, SLA breach {{ reliability.sla_breach_rate | percent }}, false escalation {{ reliability.false_escalation_rate | percent }}.</p>
+  </article>
+  <article class="panel">
+    <h2>Trade-offs</h2>
+    <p>Rules are explainable and auditable, but less adaptive than ML. The MVP favors governance clarity over predictive sophistication.</p>
+  </article>
+  <article class="panel">
+    <h2>Risks</h2>
+    <p>Severity thresholds can drift as the business scales. The policy-version model makes tuning accountable and preserves historical decision context.</p>
+  </article>
+  <article class="panel">
+    <h2>Results</h2>
+    <p>The platform creates a single operating surface for incident intake, severity rationale, escalation policy, executive readout, and audit review.</p>
+  </article>
+  <article class="panel">
+    <h2>Roadmap</h2>
+    <p>Next highest-ROI improvements: policy threshold editor, CSV exports for review boards, screenshot-ready portfolio views, and SLO/error-budget integration.</p>
+  </article>
+</section>
+{% endblock %}
+

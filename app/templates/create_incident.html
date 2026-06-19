@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Create Incident | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Decision intake</p>
+    <h1>Create incident</h1>
+  </div>
+</section>
+
+<form class="form-panel" action="/incidents" method="post">
+  <div class="form-grid">
+    <label>
+      Service impacted
+      <select name="service_id" required>
+        {% for service in services %}
+        <option value="{{ service.id }}">{{ service.name }} - {{ service.tier }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Users affected
+      <input type="number" name="users_affected" min="0" step="1" value="0" required>
+    </label>
+    <label>
+      Revenue impact
+      <input type="number" name="revenue_impact" min="0" step="100" value="0" required>
+    </label>
+    <label>
+      Duration minutes
+      <input type="number" name="duration_minutes" min="0" step="1" value="0" required>
+    </label>
+    <label>
+      Dependency affected
+      <input type="text" name="dependency_affected" placeholder="Ledger API, database, vendor, none">
+    </label>
+    <label>
+      Region
+      <input type="text" name="region" placeholder="Global, APAC, US, EU" required>
+    </label>
+  </div>
+  <label>
+    Symptoms
+    <textarea name="symptoms" rows="4" placeholder="Checkout failures, login timeout, delayed KYC decisions" required></textarea>
+  </label>
+  <label>
+    Customer impact
+    <textarea name="customer_impact" rows="4" placeholder="Customers unable to transact, partial degradation, internal only" required></textarea>
+  </label>
+  <div class="form-actions">
+    <a class="button secondary" href="/">Cancel</a>
+    <button class="button primary" type="submit">Calculate decision</button>
+  </div>
+</form>
+{% endblock %}
+

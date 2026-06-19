@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">Platform governance</p>
+    <h1>Incident & Escalation Decision System</h1>
+    <p class="lede">A governance platform that converts operational signals into severity, escalation, SLA, ownership, and audit-ready decisions.</p>
+  </div>
+  <a class="button primary" href="/incidents/new">New incident</a>
+</section>
+
+<section class="metrics-grid">
+  <article class="metric-card">
+    <span>Total incidents</span>
+    <strong>{{ totals.total or 0 }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>Active incidents</span>
+    <strong>{{ totals.active or 0 }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>Users affected</span>
+    <strong>{{ "{:,}".format(totals.users_affected or 0) }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>Revenue exposure</span>
+    <strong>{{ totals.revenue_exposure | money }}</strong>
+  </article>
+</section>
+
+<section class="metrics-grid">
+  <article class="metric-card">
+    <span>MTTA</span>
+    <strong>{{ reliability.mtta_minutes | minutes }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>MTTR</span>
+    <strong>{{ reliability.mttr_minutes | minutes }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>SLA breach rate</span>
+    <strong>{{ reliability.sla_breach_rate | percent }}</strong>
+  </article>
+  <article class="metric-card">
+    <span>False escalation</span>
+    <strong>{{ reliability.false_escalation_rate | percent }}</strong>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Severity distribution</h2>
+  </div>
+  <div class="severity-strip">
+    {% for severity in severity_order %}
+      <div class="severity-tile">
+        <span class="badge sev-{{ severity | lower }}">{{ severity }}</span>
+        <strong>{{ severity_counts.get(severity, 0) }}</strong>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Service health</h2>
+    <a class="button secondary" href="/status">Manage status</a>
+  </div>
+  <div class="status-strip">
+    {% for row in service_status %}
+    <div class="severity-tile">
+      <span class="health health-{{ row.status | lower | replace(' ', '-') }}">{{ row.status }}</span>
+      <strong>{{ row.count }}</strong>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Recent incidents</h2>
+    <a class="button secondary" href="/decision-log">View log</a>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Service</th>
+          <th>Severity</th>
+          <th>Region</th>
+          <th>Owner</th>
+          <th>SLA</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for incident in recent_incidents %}
+        <tr>
+          <td><a href="/incidents/{{ incident.id }}">#{{ incident.id }}</a></td>
+          <td>
+            <strong>{{ incident.service_impacted }}</strong>
+            <span class="muted">{{ incident.tier }}</span>
+          </td>
+          <td><span class="badge sev-{{ incident.severity | lower }}">{{ incident.severity }}</span></td>
+          <td>{{ incident.region }}</td>
+          <td>{{ incident.incident_commander }}</td>
+          <td>{{ incident.sla_response_minutes }} min</td>
+          <td><span class="status">{{ incident.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="7" class="empty">No incidents yet. Create the first incident to populate the decision system.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

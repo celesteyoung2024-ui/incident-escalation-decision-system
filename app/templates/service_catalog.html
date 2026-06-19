@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Service Catalog | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Ownership</p>
+    <h1>Service catalog</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <h2>Service tiering</h2>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Tier</th>
+          <th>Description</th>
+          <th>SLA target</th>
+          <th>Review cadence</th>
+          <th>Ownership expectation</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for tier in tiers %}
+        <tr>
+          <td><span class="tier">{{ tier.tier }}</span></td>
+          <td>{{ tier.description }}</td>
+          <td>{{ tier.default_sla_target_minutes }} min</td>
+          <td>{{ tier.review_cadence }}</td>
+          <td>{{ tier.ownership_expectation }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="service-grid">
+  {% for service in services %}
+  <article class="service-card">
+    <div class="service-card-top">
+      <div>
+        <h2>{{ service.name }}</h2>
+        <span class="muted">{{ service.business_criticality }}</span>
+      </div>
+      <div class="badge-stack">
+        <span class="tier">{{ service.tier }}</span>
+        <span class="health health-{{ service.status | lower | replace(' ', '-') }}">{{ service.status }}</span>
+      </div>
+    </div>
+    <dl class="kv-list">
+      <div>
+        <dt>Owner</dt>
+        <dd>{{ service.owner }}</dd>
+      </div>
+      <div>
+        <dt>Backup owner</dt>
+        <dd>{{ service.backup_owner }}</dd>
+      </div>
+      <div>
+        <dt>Incident commander</dt>
+        <dd>{{ service.incident_commander }}</dd>
+      </div>
+      <div>
+        <dt>Backup</dt>
+        <dd>{{ service.backup_commander }}</dd>
+      </div>
+      <div>
+        <dt>Escalation path</dt>
+        <dd>{{ service.escalation_path }}</dd>
+      </div>
+      <div>
+        <dt>Escalation group</dt>
+        <dd>{{ service.escalation_group }}</dd>
+      </div>
+      <div>
+        <dt>SLA target</dt>
+        <dd>{{ service.sla_target_minutes }} minutes</dd>
+      </div>
+    </dl>
+  </article>
+  {% endfor %}
+</section>
+{% endblock %}

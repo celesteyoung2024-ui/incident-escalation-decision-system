@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Incident Simulator | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Decision quality</p>
+    <h1>Incident simulator</h1>
+  </div>
+  {% if active_policy %}
+  <span class="badge neutral">Policy {{ active_policy.version }}</span>
+  {% endif %}
+</section>
+
+<section class="detail-grid">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Simulate incident decision</h2>
+    </div>
+    <form class="mini-form" action="/simulator" method="post">
+      <div class="form-grid tight">
+        <label>
+          Service
+          <select name="service_id">
+            {% for service in services %}
+            <option value="{{ service.id }}">{{ service.name }} - {{ service.tier }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Customer tier
+          <select name="customer_tier">
+            <option>Enterprise</option>
+            <option>Paid</option>
+            <option>Free</option>
+            <option>Internal</option>
+          </select>
+        </label>
+        <label>
+          Affected users
+          <input type="number" min="0" name="users_affected" value="12000">
+        </label>
+        <label>
+          Duration minutes
+          <input type="number" min="0" name="duration_minutes" value="25">
+        </label>
+        <label>
+          Business impact
+          <input type="number" min="0" name="business_impact" value="35000">
+        </label>
+        <label>
+          Dependency status
+          <select name="dependency_status">
+            <option>Degraded</option>
+            <option>Down</option>
+            <option>Healthy</option>
+            <option>Partial</option>
+          </select>
+        </label>
+      </div>
+      <button class="button primary" type="submit">Run simulation</button>
+    </form>
+  </article>
+
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Recommendation</h2>
+    </div>
+    {% if result %}
+    <dl class="kv-list">
+      <div>
+        <dt>Recommended severity</dt>
+        <dd><span class="badge sev-{{ result.decision.severity | lower }}">{{ result.decision.severity }}</span></dd>
+      </div>
+      <div>
+        <dt>Confidence</dt>
+        <dd>{{ result.decision.confidence_score }}%</dd>
+      </div>
+      <div>
+        <dt>SLA</dt>
+        <dd>{{ result.decision.sla_response_minutes }} minutes</dd>
+      </div>
+      <div>
+        <dt>Owner</dt>
+        <dd>{{ result.decision.incident_commander }}</dd>
+      </div>
+      <div>
+        <dt>Escalation path</dt>
+        <dd>{{ result.decision.escalation_route }}</dd>
+      </div>
+      <div>
+        <dt>Estimated impact</dt>
+        <dd>{{ result.impact_amount | money }}</dd>
+      </div>
+    </dl>
+    {% else %}
+    <p class="muted">Run a simulation to preview severity, confidence, SLA, owner, and escalation path.</p>
+    {% endif %}
+  </article>
+</section>
+
+{% if result %}
+<section class="panel">
+  <div class="panel-header">
+    <h2>Why this decision</h2>
+  </div>
+  <div class="rule-grid">
+    {% for trigger in result.decision.rule_triggers %}
+    <article class="compact-record">
+      <strong>{{ trigger.split(":")[0] }}</strong>
+      <p>{{ trigger }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+

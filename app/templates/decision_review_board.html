@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Decision Review Board | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Decision governance</p>
+    <h1>Decision review board</h1>
+  </div>
+</section>
+
+<section class="detail-grid">
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Record review</h2>
+    </div>
+    <form class="mini-form" action="/decision-review-board" method="post">
+      <div class="form-grid tight">
+        <label>
+          Incident
+          <select name="incident_id">
+            {% for incident in incidents %}
+            <option value="{{ incident.id }}">#{{ incident.id }} {{ incident.service_impacted }} {{ incident.severity }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>
+          Reviewer
+          <input name="reviewer" value="Platform Review Board">
+        </label>
+        <label>
+          Decision quality
+          <select name="decision_quality">
+            <option>Strong</option>
+            <option>Needs review</option>
+            <option>Weak</option>
+          </select>
+        </label>
+        <label>
+          Escalation accuracy
+          <select name="escalation_accuracy">
+            <option>Accurate</option>
+            <option>Over-escalated</option>
+            <option>Under-escalated</option>
+          </select>
+        </label>
+      </div>
+      <label>
+        Notes
+        <textarea name="notes" rows="3"></textarea>
+      </label>
+      <label>
+        Follow-up action
+        <textarea name="follow_up_action" rows="2"></textarea>
+      </label>
+      <button class="button primary" type="submit">Save review</button>
+    </form>
+  </article>
+  <article class="panel">
+    <div class="panel-header">
+      <h2>Review queue</h2>
+    </div>
+    <div class="record-list">
+      {% for review in reviews %}
+      <article class="compact-record">
+        <strong>#{{ review.incident_id }} {{ review.service_impacted }} - {{ review.escalation_accuracy }}</strong>
+        <span class="muted">{{ review.reviewer }} - {{ review.status }} - {{ review.created_at | datetime }}</span>
+        <p>{{ review.notes }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+{% endblock %}
+

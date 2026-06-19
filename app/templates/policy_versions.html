@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Policy Versions | Incident & Escalation Decision System{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <p class="eyebrow">Decision governance</p>
+    <h1>Policy versions</h1>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Version</th>
+          <th>Effective date</th>
+          <th>Changed by</th>
+          <th>Reason</th>
+          <th>Incidents</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for policy in policy_versions %}
+        <tr>
+          <td><strong>{{ policy.version }}</strong><span class="muted">{{ policy.summary }}</span></td>
+          <td>{{ policy.effective_date }}</td>
+          <td>{{ policy.changed_by }}</td>
+          <td>{{ policy.change_reason }}</td>
+          <td>{{ policy.incident_count }}</td>
+          <td><span class="badge neutral">{{ "Active" if policy.is_active else "Archived" }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
